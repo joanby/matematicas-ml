@@ -1,6 +1,6 @@
 # Cambios 2026 (rama `update-2026`)
 
-Puesta al día de los cuadernos que usan los vídeos del curso: 1–4, `artificial-neurons`, `regression-in-pytorch`, `single-point-regression-gradient` y `batch-regression-gradient`. Ningún cambio toca el código que se ve en un vídeo, salvo una línea que hoy falla (`np.product`).
+Puesta al día de los cuadernos que usan los vídeos de los cursos: 1–4, `artificial-neurons`, `regression-in-pytorch`, `single-point-regression-gradient` y `batch-regression-gradient` en la primera parte, y `5-probability` y `6-statistics` (Probabilidad y Estadística) en la [segunda](#cuadernos-5-y-6-probabilidad-y-estadística). En la primera, ningún cambio toca el código que se ve en un vídeo, salvo una línea que hoy falla (`np.product`). En la segunda sí hay correcciones que cambian código y resultados respecto al vídeo.
 
 ## Versiones con las que se ha comprobado
 
@@ -45,8 +45,39 @@ Arreglarlo cambiaría lo que enseña el vídeo:
 - El `DeprecationWarning` de `np.dot` con tensores de PyTorch (cuaderno 1, celda 154; cuaderno 2, celdas 187–191).
 - El `UserWarning` de `x_p.T` en un tensor 1D (cuaderno 2, celda 15, que ningún vídeo ejecuta) y el de `V_cplx.float()` (cuaderno 2, celda 138).
 
-Los cuadernos 5–8, `SGD-from-scratch`, `learning-rate-scheduling` y `gradient-descent-from-scratch` no son de este curso y no se han cambiado.
+Los cuadernos 7, 8, `SGD-from-scratch`, `learning-rate-scheduling` y `gradient-descent-from-scratch` no se han cambiado.
 
 ## Lo que sigue dependiendo de fuera
 
 - La foto de la SVD (cuaderno 2) se descarga de `joanby/DLTFpT`. Hoy responde; si ese repositorio desaparece, esa celda fallará.
+
+## Cuadernos 5 y 6: Probabilidad y Estadística
+
+Los dos corrían ya sin errores. Se han ejecutado de principio a fin, antes y después del cambio, el 12 de diciembre de 2026 con Python 3.13, NumPy 2.4.6, SciPy 1.16.3, pandas 2.2.3, seaborn 0.13.2, matplotlib 3.10.0 y statsmodels 0.15.0.
+
+**Resultados que estaban mal (cambian respecto al vídeo)**
+
+- `6-statistics`, intervalos de confianza de los pingüinos: a la fórmula se le pasaba la varianza en lugar de la desviación típica y los intervalos salían mucho más estrechos. Con la desviación típica, las tres islas se solapan de sobra; entre hembras y machos sigue sin haber solapamiento.
+- `6-statistics`, intervalo de la levadura: con ocho datos se usa `ddof=1` y la *t* de Student en vez de z = 1,96. Pasa de 51,2–58,1 a 50,2–59,1 litros.
+- `6-statistics`, el sol que explota: el texto usaba una probabilidad de 1/1000 y el código `.0001`. El resultado es 3,4 %, no 0,3 %.
+
+**Explicaciones corregidas**
+
+- Qué significa el 95 % de un intervalo de confianza y qué es un valor *p*.
+- El teorema central del límite habla de las medias, no de los valores de cualquier proceso, y lo que las acerca a la normal es el tamaño de cada muestra.
+- Los ejemplos de causalidad en ML son hipótesis que hay que comprobar, no resultados garantizados.
+- Pendientes distintas por categoría se consiguen con interacciones; eso no es un modelo jerárquico.
+- `5-probability`: en la segunda solución de cartas es la segunda extracción; el 47,4 % de la ruleta era de la americana (en la europea, 48,6 %); las distribuciones continuas también tienen moda; fórmula de la entropía de Shannon.
+
+**Detalles**
+
+- Botón «Open in Colab» de los dos: daba 404 (les faltaba la carpeta `notebooks/`, y el del 5 llevaba además un guion bajo).
+- El gráfico de la puntuación z usaba `ax`, de otra figura; ahora `plt.xlim(0, 100)` y el eje sí va de 0 a 100.
+- Las rayas del 99 % están en 2,576 desviaciones típicas, y un gráfico ya no imprime `<matplotlib.lines.Line2D ...>`.
+- `49963/100000` escrito a mano pasa a usar la variable (`n_heads`).
+- Erratas: «Welch», numeración de ejercicios, «modelo logístico» donde decía OLS, «PyMC» donde anunciaba un «Cuaderno PyMC3» y se quita el aviso de traducción automática.
+
+**Lo que puede verse distinto al vídeo**
+
+- NumPy 2 muestra los escalares con su tipo (`np.float64(2.475)`, `np.int64(3)`, `TtestResult(statistic=np.float64(…))`). El valor es el mismo.
+- En `5-probability`, las muestras aleatorias de las celdas 305–322 (contando desde 0) no coinciden con las guardadas en el cuaderno. No se han tocado las semillas.
