@@ -1,6 +1,6 @@
 # Cambios 2026 (rama `update-2026`)
 
-Puesta al día de los cuadernos que usan los vídeos de los cursos: 1–4, `artificial-neurons`, `regression-in-pytorch`, `single-point-regression-gradient` y `batch-regression-gradient` en la primera parte, y `5-probability` y `6-statistics` (Probabilidad y Estadística) en la [segunda](#cuadernos-5-y-6-probabilidad-y-estadística). En la primera, ningún cambio toca el código que se ve en un vídeo, salvo una línea que hoy falla (`np.product`). En la segunda sí hay correcciones que cambian código y resultados respecto al vídeo.
+Puesta al día de los cuadernos que usan los vídeos de los cursos: 1–4, `artificial-neurons`, `regression-in-pytorch`, `single-point-regression-gradient` y `batch-regression-gradient` en la primera parte, y `5-probability` y `6-statistics` (Probabilidad y Estadística) en la [segunda](#cuadernos-5-y-6-probabilidad-y-estadística). Los de la [tercera](#cuadernos-de-la-tercera-parte-algoritmos-y-optimización) (7, 8 y los tres de descenso de gradiente) van al final. En la primera, ningún cambio toca el código que se ve en un vídeo, salvo una línea que hoy falla (`np.product`). En la segunda sí hay correcciones que cambian código y resultados respecto al vídeo.
 
 ## Versiones con las que se ha comprobado
 
@@ -45,7 +45,7 @@ Arreglarlo cambiaría lo que enseña el vídeo:
 - El `DeprecationWarning` de `np.dot` con tensores de PyTorch (cuaderno 1, celda 154; cuaderno 2, celdas 187–191).
 - El `UserWarning` de `x_p.T` en un tensor 1D (cuaderno 2, celda 15, que ningún vídeo ejecuta) y el de `V_cplx.float()` (cuaderno 2, celda 138).
 
-Los cuadernos 7, 8, `SGD-from-scratch`, `learning-rate-scheduling` y `gradient-descent-from-scratch` no se han cambiado.
+Los cuadernos 7, 8, `SGD-from-scratch`, `learning-rate-scheduling` y `gradient-descent-from-scratch` son de la tercera parte: sus cambios están [al final](#cuadernos-de-la-tercera-parte-algoritmos-y-optimización).
 
 ## Lo que sigue dependiendo de fuera
 
@@ -81,3 +81,28 @@ Los dos corrían ya sin errores. Se han ejecutado de principio a fin, antes y de
 
 - NumPy 2 muestra los escalares con su tipo (`np.float64(2.475)`, `np.int64(3)`, `TtestResult(statistic=np.float64(…))`). El valor es el mismo.
 - En `5-probability`, las muestras aleatorias de las celdas 305–322 (contando desde 0) no coinciden con las guardadas en el cuaderno. No se han tocado las semillas.
+
+## Cuadernos de la tercera parte: algoritmos y optimización
+
+`7-algos-and-data-structures`, `8-optimization`, `gradient-descent-from-scratch`, `SGD-from-scratch` y `learning-rate-scheduling`. Ejecutados de principio a fin, antes y después del cambio, el 22 de diciembre de 2026 con Python 3.13, NumPy 2.4.6, pandas 2.2.3, seaborn 0.13.2, scikit-learn 1.6.1, XGBoost 3.4.1 y PyTorch 2.14.1. Los cinco terminan sin errores ni avisos.
+
+**Lo que fallaba**
+
+- `7-algos-and-data-structures`, gráfica del tiempo polinómico: `KeyError: 'Tiempo'`, porque la columna se llama `time`.
+- `SGD-from-scratch`, las cuatro gráficas de la recta: `RuntimeError: Can't call numpy() on Tensor that requires grad`. Ahora llevan `.detach().item()`.
+- Avisos de PyTorch al pasar a número un tensor con gradiente (`b.item()`, `m.item()`) y de scikit-learn por los nombres de columnas (Jack y Rose son ahora un `DataFrame`).
+- Botón «Open in Colab» del cuaderno 7 (daba 404) y de los otros cuatro (abrían el repositorio del autor original).
+
+**Un resultado que cambia respecto al vídeo**
+
+- `learning-rate-scheduling`: el bucle llamaba a `next(iter(train_loader))` en cada ronda y recibía siempre los mismos 32 puntos. Ahora el iterador se crea una vez y cada ronda trae un lote nuevo. El coste impreso oscila, como corresponde a SGD, en vez de bajar limpio hasta 0,786. La validación sigue en 1,05.
+
+**Explicaciones corregidas en el cuaderno 7**
+
+- `np.append` copia el array entero, O(n); el O(1) amortizado es el de `list.append`.
+- Búsqueda binaria: el peor caso del ejemplo es `11` o `101`, no `1`.
+- Ordenación por mezcla: la memoria es O(n), no O(n log n).
+- Ordenación rápida: con todos los valores iguales, este código está en su peor caso, O(n²); el mejor es O(n log n). La recursión ocupa memoria: O(log n) de media.
+- `ndarray.sort()` usa introsort por defecto.
+- Cambiar el módulo del hash no lo hace más lento: cambia el número de baldes.
+- XGBoost admite columnas `category`; las de texto, no.
